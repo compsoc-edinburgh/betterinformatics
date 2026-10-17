@@ -3,14 +3,20 @@ import {
   Box,
   Button,
   Flex,
-  Loader,
   Modal,
+  Skeleton,
   TextInput,
   Title,
   useComputedColorScheme,
+  Group,
 } from "@mantine/core";
 import { useRequest } from "ahooks";
 import React, { useMemo, useState } from "react";
+import {
+  ResourceList,
+  ResourceListRow,
+  ResourceListTitle,
+} from "./resource-list";
 import { loadList } from "../api/hooks";
 import { useUser } from "../auth";
 import useSet from "../hooks/useSet";
@@ -27,8 +33,46 @@ import ShimmerButton from "./shimmer-button";
 
 interface ExamListProps {
   metaData: CategoryMetaData;
+  examCount: number;
+  docCount: number;
 }
-const ExamList: React.FC<ExamListProps> = ({ metaData }) => {
+
+const ExamListSkeleton = ({ rowCount }: { rowCount: number }) => {
+  return (
+    <>
+      <Group align="center" mt="xl" mb="md">
+        <Skeleton height={20} width={24} />
+        <Skeleton height={24} width={150} />
+      </Group>
+      <ResourceList columns="auto 1fr auto auto auto">
+        {Array.from({ length: rowCount }).map((_, i) => (
+          <ResourceListRow key={i}>
+            <Box pl={{ base: "sm", sm: "md" }}>
+              <Skeleton height={20} width={24} />
+            </Box>
+            <ResourceListTitle direction="column">
+              <Group gap="xs">
+                <Skeleton height={24} width={180} />
+                <Skeleton height={24} width={24} />
+              </Group>
+            </ResourceListTitle>
+            <div />
+            <Skeleton height={25} width={120} />
+            <Group gap="xs">
+              <Skeleton height={20} width={20} />
+            </Group>
+          </ResourceListRow>
+        ))}
+      </ResourceList>
+    </>
+  );
+};
+
+const ExamList: React.FC<ExamListProps> = ({
+  metaData,
+  examCount,
+  docCount,
+}) => {
   const {
     data,
     loading,
@@ -51,6 +95,7 @@ const ExamList: React.FC<ExamListProps> = ({ metaData }) => {
     () => (viewableExams ? mapExamsToExamType(viewableExams) : undefined),
     [viewableExams],
   );
+
   const [selected, onSelect, onDeselect] = useSet<string>();
 
   const getSelectedExams = (selected: Set<string>) => {
@@ -112,25 +157,24 @@ const ExamList: React.FC<ExamListProps> = ({ metaData }) => {
         />
       </Flex>
       {error && <Alert color="red">{error.message}</Alert>}
-      <Box pos="relative">
-        {loading && (
-          <Loader size="xs" color="gray" pos="absolute" top={0} right={0} />
-        )}
-      </Box>
 
-      {examTypeMap?.map(
-        ([examtype, exams]) =>
-          exams.length > 0 && (
-            <ExamTypeSection
-              examtype={examtype}
-              exams={exams}
-              key={examtype}
-              selected={selected}
-              onSelect={onSelect}
-              onDeselect={onDeselect}
-              reload={reload}
-            />
-          ),
+      {loading ? (
+        <ExamListSkeleton rowCount={examCount} />
+      ) : (
+        examTypeMap?.map(
+          ([examtype, exams]) =>
+            exams.length > 0 && (
+              <ExamTypeSection
+                examtype={examtype}
+                exams={exams}
+                key={examtype}
+                selected={selected}
+                onSelect={onSelect}
+                onDeselect={onDeselect}
+                reload={reload}
+              />
+            ),
+        )
       )}
       {viewableExams?.length === 0 && <EmptyExamSection />}
 
