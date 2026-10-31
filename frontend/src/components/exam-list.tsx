@@ -34,7 +34,6 @@ import ShimmerButton from "./shimmer-button";
 interface ExamListProps {
   metaData: CategoryMetaData;
   examCount: number;
-  docCount: number;
 }
 
 const ExamListSkeleton = ({ rowCount }: { rowCount: number }) => {
@@ -68,11 +67,7 @@ const ExamListSkeleton = ({ rowCount }: { rowCount: number }) => {
   );
 };
 
-const ExamList: React.FC<ExamListProps> = ({
-  metaData,
-  examCount,
-  docCount,
-}) => {
+const ExamList: React.FC<ExamListProps> = ({ metaData, examCount }) => {
   const {
     data,
     loading,

@@ -14,9 +14,9 @@ export const CategoryResources: React.FC<{
 }> = ({ metaData, examCount, docCount }) => {
   return (
     <>
-      <ExamList metaData={metaData} examCount={examCount} docCount={docCount} />
+      <ExamList metaData={metaData} examCount={examCount} />
 
-      <DocumentList slug={metaData.slug} />
+      <DocumentList slug={metaData.slug} docCount={docCount} />
 
       {metaData.attachments.length > 0 && (
         <>

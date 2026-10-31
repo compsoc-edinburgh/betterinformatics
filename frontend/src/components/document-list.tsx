@@ -5,6 +5,8 @@ import {
   Tooltip,
   Title,
   useComputedColorScheme,
+  Skeleton,
+  Box,
 } from "@mantine/core";
 import React, { useMemo } from "react";
 import CreateDocumentForm from "./create-document-modal";
@@ -18,9 +20,15 @@ import {
   DocumentTypeSection,
   EmptyDocumentSection,
 } from "./document-type-section";
+import {
+  ResourceList,
+  ResourceListRow,
+  ResourceListTitle,
+} from "./resource-list";
 
 interface Props {
   slug: string;
+  docCount: number;
 }
 
 // Take list of documents and mutate it
@@ -46,7 +54,35 @@ function splitDocuments(
   return grouped;
 }
 
-const DocumentList: React.FC<Props> = ({ slug }) => {
+const DocumentListSkeleton = ({ rowCount }: { rowCount: number }) => {
+  return (
+    <>
+      {Array.from({ length: rowCount }).map((_, i) => (
+        <React.Fragment key={i}>
+          <Box mt="xl" mb="lg">
+            <Skeleton height={32} width={150} />
+          </Box>
+          <ResourceList columns="1fr auto auto">
+            <ResourceListRow>
+              <Box pl={{ base: "sm", sm: "md" }}>
+                <ResourceListTitle direction="row" gap="xs">
+                  <Skeleton height={20} width={180} />
+                  <Skeleton height={20} width={100} />
+                </ResourceListTitle>
+              </Box>
+              <Skeleton height={20} width={132} />
+              <Box pr="md">
+                <Skeleton height={20} width={40} />
+              </Box>
+            </ResourceListRow>
+          </ResourceList>
+        </React.Fragment>
+      ))}
+    </>
+  );
+};
+
+const DocumentList: React.FC<Props> = ({ slug, docCount }) => {
   const [isOpen, { open, close }] = useDisclosure();
   const documents = useListDocuments({
     category: slug,
@@ -91,7 +127,9 @@ const DocumentList: React.FC<Props> = ({ slug }) => {
       {docTypes.isError && (
         <Alert color="red">{docTypes.error as string}</Alert>
       )}
-      {docTypes.isSuccess &&
+      {documents?.isLoading && <DocumentListSkeleton rowCount={docCount} />}
+      {documents.isSuccess &&
+        docTypes.isSuccess &&
         docTypes.data.value.map(
           type =>
             splitDocs?.[type] && (
