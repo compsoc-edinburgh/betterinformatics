@@ -7,6 +7,7 @@ from botocore.exceptions import ClientError
 from django.conf import settings
 from django.core.files.uploadedfile import UploadedFile
 from django.http import FileResponse
+from django.utils.http import content_disposition_header
 
 from util import response
 
@@ -141,10 +142,7 @@ def presigned_get_object(
     if display_name is None:
         display_name = filename
 
-    if inline:
-        content_disposition = 'inline; filename="' + display_name + '"'
-    else:
-        content_disposition = 'attachment; filename="' + display_name + '"'
+    content_disposition = content_disposition_header(not inline, display_name)
     return s3_client.generate_presigned_url(
         ClientMethod="get_object",
         Params={
