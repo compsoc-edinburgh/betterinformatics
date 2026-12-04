@@ -57,27 +57,26 @@ function splitDocuments(
 const DocumentListSkeleton = ({ rowCount }: { rowCount: number }) => {
   return (
     <>
-      {Array.from({ length: rowCount }).map((_, i) => (
-        <React.Fragment key={i}>
-          <Box mt="xl" mb="lg">
-            <Skeleton height={32} width={150} />
-          </Box>
-          <ResourceList columns="1fr auto auto">
-            <ResourceListRow>
-              <Box pl={{ base: "sm", sm: "md" }}>
-                <ResourceListTitle direction="row" gap="xs">
-                  <Skeleton height={20} width={180} />
-                  <Skeleton height={20} width={100} />
-                </ResourceListTitle>
-              </Box>
-              <Skeleton height={20} width={132} />
-              <Box pr="md">
-                <Skeleton height={20} width={40} />
-              </Box>
-            </ResourceListRow>
-          </ResourceList>
-        </React.Fragment>
-      ))}
+      <Box mt="xl" mb="lg">
+        <Skeleton height={32} width={150} />
+      </Box>
+
+      <ResourceList columns="1fr auto auto">
+        {Array.from({ length: rowCount }).map((_, i) => (
+          <ResourceListRow key={i}>
+            <Box pl={{ base: "sm", sm: "md" }}>
+              <ResourceListTitle direction="row" gap="xs">
+                <Skeleton height={20} width={180} />
+                <Skeleton height={20} width={100} />
+              </ResourceListTitle>
+            </Box>
+            <Skeleton height={20} width={132} />
+            <Box pr="md">
+              <Skeleton height={20} width={40} />
+            </Box>
+          </ResourceListRow>
+        ))}
+      </ResourceList>
     </>
   );
 };
