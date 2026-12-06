@@ -52,14 +52,38 @@ import { CategoryResources } from "../components/category-resources";
 import { CategoryTestimonials } from "../components/category-testimonials";
 import { CategoryGuide } from "../components/category-guide";
 import { CategoryDRPSSession } from "./category-drps-session";
+import { fetchGet, authenticated } from "../api/fetch-utils";
+import { getFavourites } from "../api/favourite";
 
 interface CategoryPageContentProps {
   onMetaDataChange: (newMetaData: CategoryMetaData) => void;
   metaData: CategoryMetaData;
+  examCount: number;
+  docCount: number;
 }
+
+const loadCategories = async () => {
+  return (await fetchGet("/api/category/listwithmeta/"))
+    .value as CategoryMetaData[];
+};
+const loadCategoryData = async () => {
+  const [categories, metaCategories, favourites] = await Promise.all([
+    loadCategories(),
+    loadMetaCategories(),
+    authenticated() ? getFavourites() : Promise.resolve([]),
+  ]);
+  return [
+    categories.sort((a, b) => a.displayname.localeCompare(b.displayname)),
+    metaCategories,
+    favourites,
+  ] as const;
+};
+
 const CategoryPageContent: React.FC<CategoryPageContentProps> = ({
   onMetaDataChange,
   metaData,
+  examCount,
+  docCount,
 }) => {
   const {
     data,
@@ -291,7 +315,11 @@ const CategoryPageContent: React.FC<CategoryPageContentProps> = ({
                     </Paper>
                   ) : tabs.currentTabId === "resources" ? (
                     <Paper withBorder p={{ base: "sm", sm: "md" }}>
-                      <CategoryResources metaData={metaData} />
+                      <CategoryResources
+                        metaData={metaData}
+                        examCount={examCount}
+                        docCount={docCount}
+                      />
                     </Paper>
                   ) : tabs.currentTabId === "testimonials" ? (
                     testimonials && (
@@ -368,11 +396,32 @@ const CategoryPage: React.FC = () => {
     },
     [mutate, navigate, slug],
   );
+
+  const { data: categoryData, error: categoryError } = useRequest(
+    loadCategoryData,
+    {
+      cacheKey: "category-data",
+    },
+  );
+
+  const stats = useMemo(() => {
+    const courses = categoryData?.[0];
+    const filteredCourse = courses?.filter(course => course.slug === slug)?.[0];
+    const counts = {
+      exam: filteredCourse?.examcountpublic ?? 0,
+      doc: filteredCourse?.documentcount ?? 0,
+    };
+    return counts;
+  }, [categoryData, slug]);
+
   useTitle(data?.displayname ?? slug);
   useQuickSearchFilter(
     data && { slug: data.slug, displayname: data.displayname },
   );
   const user = useUser();
+
+  const isError = !!error && !!categoryError;
+
   return (
     <Container
       size="xl"
@@ -382,7 +431,9 @@ const CategoryPage: React.FC = () => {
         slug
       } /* we need key to make sure all state is reset when slug changes due to navigation */
     >
-      {error && <Alert color="red">{error.message}</Alert>}
+      {isError && (
+        <Alert color="red">{error.message || categoryError.message}</Alert>
+      )}
       {loading && <LoadingOverlay visible={loading} />}
       {data?.slug === slug && (
         <UserContext.Provider
@@ -396,6 +447,8 @@ const CategoryPage: React.FC = () => {
           }
         >
           <CategoryPageContent
+            examCount={stats.exam}
+            docCount={stats.doc}
             metaData={data}
             onMetaDataChange={onMetaDataChange}
           />

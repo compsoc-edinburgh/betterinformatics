@@ -9,12 +9,14 @@ import { IconArrowRight } from "@tabler/icons-react";
 
 export const CategoryResources: React.FC<{
   metaData: CategoryMetaData;
-}> = ({ metaData }) => {
+  examCount: number;
+  docCount: number;
+}> = ({ metaData, examCount, docCount }) => {
   return (
     <>
-      <ExamList metaData={metaData} />
+      <ExamList metaData={metaData} examCount={examCount} />
 
-      <DocumentList slug={metaData.slug} />
+      <DocumentList slug={metaData.slug} docCount={docCount} />
 
       {metaData.attachments.length > 0 && (
         <>
