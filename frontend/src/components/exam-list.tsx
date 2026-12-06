@@ -50,16 +50,11 @@ const ExamListSkeleton = ({ rowCount }: { rowCount: number }) => {
               <Skeleton height={20} width={24} />
             </Box>
             <ResourceListTitle direction="column">
-              <Group gap="xs">
-                <Skeleton height={24} width={180} />
-                <Skeleton height={24} width={24} />
-              </Group>
+              <Skeleton height={24} width={128} />
             </ResourceListTitle>
-            <div />
-            <Skeleton height={25} width={120} />
-            <Group gap="xs">
-              <Skeleton height={20} width={20} />
-            </Group>
+            <Skeleton visibleFrom="sm" height={25} width={120} />
+            <Skeleton hiddenFrom="sm" height={25} width={48} />
+            <Skeleton height={20} width={20} />
           </ResourceListRow>
         ))}
       </ResourceList>
@@ -152,7 +147,6 @@ const ExamList: React.FC<ExamListProps> = ({ metaData, examCount }) => {
         />
       </Flex>
       {error && <Alert color="red">{error.message}</Alert>}
-
       {loading ? (
         <ExamListSkeleton rowCount={examCount} />
       ) : (
@@ -172,7 +166,6 @@ const ExamList: React.FC<ExamListProps> = ({ metaData, examCount }) => {
         )
       )}
       {viewableExams?.length === 0 && <EmptyExamSection />}
-
       <Modal
         opened={formIsOpen}
         title="Upload a new exam PDF"

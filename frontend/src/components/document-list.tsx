@@ -66,12 +66,14 @@ const DocumentListSkeleton = ({ rowCount }: { rowCount: number }) => {
           <ResourceListRow key={i}>
             <Box pl={{ base: "sm", sm: "md" }}>
               <ResourceListTitle direction="row" gap="xs">
-                <Skeleton height={20} width={180} />
-                <Skeleton height={20} width={100} />
+                <Skeleton height={20} hiddenFrom="md" width={160} />
+                <Skeleton height={20} hiddenFrom="md" width={80} />
+                <Skeleton height={20} visibleFrom="md" width={180} />
+                <Skeleton height={20} visibleFrom="md" width={100} />
               </ResourceListTitle>
             </Box>
-            <Skeleton height={20} width={132} />
-            <Box pr="md">
+            <Skeleton height={20} width={132} visibleFrom="sm" />
+            <Box pr="sm">
               <Skeleton height={20} width={40} />
             </Box>
           </ResourceListRow>
