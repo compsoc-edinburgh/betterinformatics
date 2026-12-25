@@ -27,20 +27,20 @@ interface Props {
 // into a record<document-type, documents[]>
 function splitDocuments(
   documents: DocumentListSchema,
-): Record<string, readonly DocumentSchema[]> {
-  const grouped: Record<string, DocumentSchema[]> = {};
-  for (const document of documents.value) {
-    grouped[document.document_type] ??= [];
-    grouped[document.document_type].push(document);
-  }
+): Map<string, readonly DocumentSchema[]> {
+  const sorted = documents.value.toSorted(
+    (a, b) =>
+      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      b.like_count! - a.like_count! ||
+      a.display_name.localeCompare(b.display_name),
+  );
 
-  for (const documents of Object.values(grouped)) {
-    documents.sort(
-      (a, b) =>
-        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-        b.like_count! - a.like_count! ||
-        a.display_name.localeCompare(b.display_name),
-    );
+  const grouped = new Map<string, DocumentSchema[]>();
+  for (const document of sorted) {
+    const dt = document.document_type;
+    if (!grouped.has(dt)) grouped.set(dt, []);
+    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    grouped.get(dt)!.push(document);
   }
 
   return grouped;
@@ -92,17 +92,19 @@ const DocumentList: React.FC<Props> = ({ slug }) => {
         <Alert color="red">{docTypes.error as string}</Alert>
       )}
       {docTypes.isSuccess &&
-        docTypes.data.value.map(
-          type =>
-            splitDocs?.[type] && (
+        docTypes.data.value.map(type => {
+          const docs = splitDocs?.get(type);
+          return (
+            docs && (
               <DocumentTypeSection
                 key={type}
                 type={type === "Documents" ? null : type}
-                documents={splitDocs[type]}
+                documents={docs}
                 refetch={() => void documents.refetch()}
               />
-            ),
-        )}
+            )
+          );
+        })}
       {splitDocs &&
         Object.values(splitDocs).every(docs => docs.length === 0) && (
           <EmptyDocumentSection />
