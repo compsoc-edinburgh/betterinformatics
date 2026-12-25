@@ -94,7 +94,7 @@ const addMarks = (
 const createComponents = (
   regex: RegExp | undefined,
   addAnchors: boolean,
-  languages?: Record<string, ComponentRenderer>,
+  languages?: Map<string, ComponentRenderer>,
 ): Components => ({
   table: ({ node: _node, children, ...props }) => {
     return (
@@ -166,9 +166,11 @@ const createComponents = (
   code({ node, className, children, ...props }) {
     const match = /language-(\w+)/.exec(className ?? "");
     const language = match ? match[1] : undefined;
-    if (language && languages?.[language]) {
+
+    if (language && languages?.has(language)) {
       // Custom language renderer (e.g., for official solutions)
-      return languages[language]({
+      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      return languages.get(language)!({
         ...{ node, className, children, ...props },
       });
     }
@@ -212,7 +214,7 @@ interface Props {
    * If true, HTML will not be rendered in the markdown.
    */
   ignoreHtml?: boolean;
-  languages?: Record<string, ComponentRenderer>;
+  languages?: Map<string, ComponentRenderer>;
   /** Map of pending image id → object URL for in-editor previews. */
   pendingImages?: Map<string, string>;
   /**
