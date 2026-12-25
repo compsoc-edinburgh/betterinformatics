@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Fix client-side DOS through document\_type ([\#187](https://github.com/compsoc-edinburgh/betterinformatics/pull/187))
+- Fix S3 Content Disposition Special Character Handling ([\#184](https://github.com/compsoc-edinburgh/betterinformatics/pull/184))
+- Handle category-linked parents in guide sidebar ([\#179](https://github.com/compsoc-edinburgh/betterinformatics/pull/179))
+
 ## v2026.10.27
 
 - Security fix for image-based CSRF towards logout endpoint ([\#181](https://github.com/compsoc-edinburgh/betterinformatics/pull/181))
